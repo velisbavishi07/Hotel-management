@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hotel Guest Management System - DBMS Project</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <nav class="navbar">
+    <a href="index.html" class="brand">
+      <div class="brand-icon">
+        <i class="fa-solid fa-hotel"></i>
+      </div>
+      <div>
+        <span class="brand-title">The Grand Azure</span>
+        <span class="brand-subtitle">Hotel Guest Management</span>
+      </div>
+    </a>
+
+    <ul class="nav-links">
+      <li><a href="login.html" class="nav-link"><i class="fa-solid fa-arrow-right-to-bracket"></i> Login / Signin</a></li>
+      <li><a href="guest-form.html" class="nav-link"><i class="fa-solid fa-file-signature"></i> Guest Form</a></li>
+      <li><a href="customers.html" class="nav-link"><i class="fa-solid fa-users"></i> Customer Database</a></li>
+      <li><a href="REPORT.html" class="nav-link"><i class="fa-solid fa-book-bookmark"></i> Project Report</a></li>
+    </ul>
+
+    <div class="nav-actions">
+      <a href="login.html" class="btn btn-primary btn-sm">
+        <i class="fa-solid fa-arrow-right"></i> Launch App
+      </a>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <main class="container">
+    <div class="page-hero" style="text-align: center; padding: 4rem 2rem;">
+      <div style="display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(197, 155, 39, 0.2); padding: 0.4rem 1.1rem; border-radius: 999px; margin-bottom: 1.25rem; border: 1px solid rgba(197, 155, 39, 0.4);">
+        <i class="fa-solid fa-database" style="color: var(--accent);"></i>
+        <span style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); font-weight: 700;">DBMS Laboratory Project</span>
+      </div>
+      <h1 style="font-size: 3rem; margin-bottom: 1rem; color: #ffffff;">Hotel Guest Management System</h1>
+      <p style="font-size: 1.15rem; max-width: 750px; margin: 0 auto 2.5rem; color: #cbd5e1;">
+        A complete cloud-connected database management application featuring authentication, guest profiling, application processing, dummy data seeding, and real-time Firebase Firestore synchronization.
+      </p>
+
+      <div style="display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;">
+        <a href="login.html" class="btn btn-primary btn-lg">
+          <i class="fa-solid fa-door-open"></i> Go to Page 1: Login / Signin
+        </a>
+        <a href="guest-form.html" class="btn btn-navy btn-lg" style="border: 1px solid rgba(255,255,255,0.2);">
+          <i class="fa-solid fa-file-signature"></i> Page 2: Customer Form
+        </a>
+        <a href="customers.html" class="btn btn-outline btn-lg" style="background: rgba(255,255,255,0.08); color: #ffffff; border-color: rgba(255,255,255,0.25);">
+          <i class="fa-solid fa-database"></i> Firebase Customer Data
+        </a>
+        <a href="REPORT.html" class="btn btn-outline btn-lg" style="background: rgba(255,255,255,0.08); color: #ffffff; border-color: rgba(255,255,255,0.25);">
+          <i class="fa-solid fa-file-pdf"></i> Printable Project Report
+        </a>
+      </div>
+    </div>
+
+    <!-- Requirements Matrix Cards -->
+    <div style="margin-bottom: 3rem;">
+      <h2 style="text-align: center; margin-bottom: 0.5rem; color: var(--primary);">Implementation Deliverables</h2>
+      <p style="text-align: center; color: var(--text-muted); margin-bottom: 2rem;">Overview of all 5 project criteria successfully implemented:</p>
+
+      <div class="stats-grid" style="grid-template-columns: repeat(3, 1fr);">
+        
+        <!-- Req 2 -->
+        <div class="card" style="margin-bottom: 0;">
+          <div style="width: 44px; height: 44px; border-radius: var(--radius-md); background: var(--accent-light); color: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 1.25rem; margin-bottom: 1rem;">
+            <i class="fa-solid fa-arrow-right-to-bracket"></i>
+          </div>
+          <span style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--accent);">Requirement 2</span>
+          <h3 style="font-size: 1.2rem; color: var(--primary); margin: 0.35rem 0 0.5rem;">Page 1: Login / Sign In</h3>
+          <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.2rem;">
+            Staff & manager authentication portal with tab toggling between Sign In and Registration, email/password validation, and Firebase Auth integration.
+          </p>
+          <a href="login.html" class="btn btn-outline btn-sm" style="width: 100%;">Open Login Page &rarr;</a>
+        </div>
+
+        <!-- Req 3 -->
+        <div class="card" style="margin-bottom: 0;">
+          <div style="width: 44px; height: 44px; border-radius: var(--radius-md); background: #ecfdf5; color: var(--success); display: flex; align-items: center; justify-content: center; font-size: 1.25rem; margin-bottom: 1rem;">
+            <i class="fa-solid fa-address-card"></i>
+          </div>
+          <span style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--success);">Requirement 3</span>
+          <h3 style="font-size: 1.2rem; color: var(--primary); margin: 0.35rem 0 0.5rem;">Page 2: Customer Form</h3>
+          <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.2rem;">
+            Full guest registration form containing all requested fields: <strong>Name, PhoneNo, DOB, Email, Address</strong>, plus room types and stay duration.
+          </p>
+          <a href="guest-form.html" class="btn btn-outline btn-sm" style="width: 100%;">Open Application Form &rarr;</a>
+        </div>
+
+        <!-- Req 4 & 5 -->
+        <div class="card" style="margin-bottom: 0;">
+          <div style="width: 44px; height: 44px; border-radius: var(--radius-md); background: #f0f9ff; color: var(--info); display: flex; align-items: center; justify-content: center; font-size: 1.25rem; margin-bottom: 1rem;">
+            <i class="fa-solid fa-cloud-arrow-down"></i>
+          </div>
+          <span style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--info);">Requirements 4 & 5</span>
+          <h3 style="font-size: 1.2rem; color: var(--primary); margin: 0.35rem 0 0.5rem;">Firebase & Dummy Data</h3>
+          <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.2rem;">
+            Live Firebase Firestore database connection with one-click "Seed Dummy Customers" button, real-time customer grid, search, and CSV export.
+          </p>
+          <a href="customers.html" class="btn btn-outline btn-sm" style="width: 100%;">View Customer Database &rarr;</a>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Requirement 6: Report Banner -->
+    <div class="card" style="background: linear-gradient(135deg, #f8fafc, #f1f5f9); border: 2px solid var(--accent); padding: 2.5rem;">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem;">
+        <div style="max-width: 700px;">
+          <span class="badge badge-warning" style="margin-bottom: 0.75rem;">Requirement 6 • Project Report</span>
+          <h2 style="font-size: 1.8rem; color: var(--primary); margin-bottom: 0.5rem;">Comprehensive DBMS Academic Project Report</h2>
+          <p style="color: var(--text-muted); font-size: 0.95rem;">
+            Includes Title Page, Declaration, Abstract, System Architecture, ER Diagram, Relational Schema, Normalization (1NF–3NF), Data Dictionary, Firebase Firestore Rules, Dummy Data Specifications, and Test Cases. Available in both print-ready formatted HTML and Markdown.
+          </p>
+        </div>
+        <div style="display: flex; gap: 0.75rem;">
+          <a href="REPORT.html" class="btn btn-primary btn-lg">
+            <i class="fa-solid fa-file-lines"></i> Open Formatted Report
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="footer">
+    <p>Grand Azure Luxury Hotel & Resort • Database Management System (DBMS) Project</p>
+    <p>Developed with HTML5, CSS3, JavaScript & Google Firebase Cloud Firestore</p>
+  </footer>
+
+</body>
+</html>

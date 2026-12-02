@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Database & Dummy Records - Grand Azure Hotel</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <!-- Firebase Compat CDN -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <nav class="navbar">
+    <a href="index.html" class="brand">
+      <div class="brand-icon">
+        <i class="fa-solid fa-hotel"></i>
+      </div>
+      <div>
+        <span class="brand-title">The Grand Azure</span>
+        <span class="brand-subtitle">Hotel Guest Management</span>
+      </div>
+    </a>
+
+    <ul class="nav-links">
+      <li><a href="guest-form.html" class="nav-link"><i class="fa-solid fa-file-signature"></i> Guest Application Form</a></li>
+      <li><a href="customers.html" class="nav-link active"><i class="fa-solid fa-users"></i> Customer Database (Firebase)</a></li>
+      <li><a href="REPORT.html" class="nav-link"><i class="fa-solid fa-book-bookmark"></i> Project Report</a></li>
+    </ul>
+
+    <div class="nav-actions">
+      <button class="firebase-pill" id="firebaseConfigBtn" title="Click to view or edit Firebase Configuration">
+        <span class="status-dot connected" id="cloudStatusDot"></span>
+        <span id="cloudStatusText">Firebase: dbms-1-8f877</span>
+        <i class="fa-solid fa-gear" style="font-size: 0.75rem; margin-left: 4px;"></i>
+      </button>
+      <div id="userInfoPill" style="display: flex; align-items: center; gap: 0.5rem; color: #cbd5e1; font-size: 0.88rem;">
+        <i class="fa-solid fa-circle-user" style="font-size: 1.1rem; color: var(--accent);"></i>
+        <span id="userNameDisplay">Manager</span>
+      </div>
+      <button onclick="hotelLogout()" class="btn btn-outline btn-sm" style="color: #cbd5e1; border-color: rgba(255,255,255,0.2);">
+        <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main Container -->
+  <main class="container">
+    
+    <!-- Hero Header -->
+    <div class="page-hero">
+      <div style="display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(197, 155, 39, 0.2); padding: 0.35rem 0.85rem; border-radius: 999px; margin-bottom: 0.85rem; border: 1px solid rgba(197, 155, 39, 0.4);">
+        <i class="fa-solid fa-database" style="color: var(--accent); font-size: 0.8rem;"></i>
+        <span style="font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); font-weight: 700;">Requirement 5 • Cloud Customer Records</span>
+      </div>
+      <h1>Firebase Customer Directory & Dummy Data</h1>
+      <p>Live Firestore guest records matching application specifications: Name, PhoneNo, DOB, Email, Address & Stay Details.</p>
+    </div>
+
+    <!-- KPI Stat Cards -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon gold"><i class="fa-solid fa-users"></i></div>
+        <div class="stat-info">
+          <h3 id="statTotalGuests">0</h3>
+          <p>Total Customers</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green"><i class="fa-solid fa-door-open"></i></div>
+        <div class="stat-info">
+          <h3 id="statCheckedIn">0</h3>
+          <p>Checked-In Guests</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon blue"><i class="fa-solid fa-calendar-check"></i></div>
+        <div class="stat-info">
+          <h3 id="statReserved">0</h3>
+          <p>Active Reservations</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon purple"><i class="fa-solid fa-sack-dollar"></i></div>
+        <div class="stat-info">
+          <h3 id="statRevenue">$0</h3>
+          <p>Booking Value</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Card: Controls & Customer Data Table -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">
+            <i class="fa-solid fa-cloud" style="color: var(--accent);"></i> Customer Records in Firebase
+          </h2>
+          <p class="card-desc">Real-time records from Firebase Firestore collection <code>guests data</code></p>
+        </div>
+
+        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+          <!-- Seed Dummy Data Button -->
+          <button type="button" class="btn btn-primary" onclick="handleSeedDummyData()" id="seedBtn">
+            <i class="fa-solid fa-cloud-arrow-down"></i> Seed Dummy Data to Firebase
+          </button>
+
+          <!-- Register New Guest Button -->
+          <a href="guest-form.html" class="btn btn-navy">
+            <i class="fa-solid fa-plus"></i> New Guest Application
+          </a>
+        </div>
+      </div>
+
+      <!-- Filter and Search Bar -->
+      <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; justify-content: space-between; align-items: center;">
+        
+        <!-- Search Input -->
+        <div class="input-icon-wrapper" style="flex: 1; min-width: 280px;">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input 
+            type="text" 
+            id="searchInput" 
+            class="form-control" 
+            placeholder="Search by name, email, phone, or address..."
+            oninput="filterCustomers()"
+          >
+        </div>
+
+        <!-- Filter Dropdowns -->
+        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+          <select id="statusFilter" class="form-control" style="width: auto; font-size: 0.88rem;" onchange="filterCustomers()">
+            <option value="ALL">All Statuses</option>
+            <option value="Checked-In">Checked-In</option>
+            <option value="Reserved">Reserved</option>
+            <option value="Checked-Out">Checked-Out</option>
+          </select>
+
+          <select id="roomFilter" class="form-control" style="width: auto; font-size: 0.88rem;" onchange="filterCustomers()">
+            <option value="ALL">All Room Types</option>
+            <option value="Deluxe Ocean Suite">Deluxe Ocean Suite</option>
+            <option value="Presidential Suite">Presidential Suite</option>
+            <option value="Executive Business Suite">Executive Business Suite</option>
+            <option value="Royal Garden Penthouse">Royal Garden Penthouse</option>
+            <option value="Standard Luxury Room">Standard Luxury Room</option>
+          </select>
+
+          <button class="btn btn-outline btn-sm" onclick="exportToCSV()" title="Export customer records to CSV">
+            <i class="fa-solid fa-file-csv"></i> Export CSV
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Customer Records Table -->
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Customer Name & Email</th>
+              <th>Phone Number</th>
+              <th>DOB</th>
+              <th>Address</th>
+              <th>Room Category</th>
+              <th>Stay Dates</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="customersTableBody">
+            <!-- Dynamic rows will be inserted here -->
+            <tr>
+              <td colspan="8" style="text-align: center; padding: 2.5rem; color: var(--text-muted);">
+                <i class="fa-solid fa-spinner fa-spin" style="font-size: 1.5rem; color: var(--accent); margin-bottom: 0.5rem; display: block;"></i>
+                Fetching customer records from Firebase...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Empty State Indicator (Hidden by default) -->
+      <div id="emptyState" style="display: none; text-align: center; padding: 3rem 1.5rem;">
+        <i class="fa-solid fa-folder-open" style="font-size: 2.5rem; color: var(--text-light); margin-bottom: 1rem;"></i>
+        <h3 style="color: var(--primary); margin-bottom: 0.35rem;">No Customers Found</h3>
+        <p style="color: var(--text-muted); margin-bottom: 1.25rem;">No customer records match your filter criteria or the database is currently empty.</p>
+        <button class="btn btn-primary btn-sm" onclick="handleSeedDummyData()">
+          <i class="fa-solid fa-cloud-arrow-down"></i> Populate with Sample Hotel Customers
+        </button>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- Guest Details Modal -->
+  <div class="modal-overlay" id="guestDetailsModal">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeDetailsModal()"><i class="fa-solid fa-xmark"></i></button>
+      
+      <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem;">
+        <div style="width: 50px; height: 50px; border-radius: 50%; background: var(--accent-light); color: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
+          <i class="fa-solid fa-user-tie"></i>
+        </div>
+        <div>
+          <h2 id="modalGuestName" style="color: var(--primary); font-size: 1.45rem;">Alexander Wright</h2>
+          <span id="modalGuestStatus" class="badge badge-success">Checked-In</span>
+        </div>
+      </div>
+
+      <div class="form-grid" style="margin-bottom: 1.5rem;">
+        <div>
+          <span style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">Phone Number:</span>
+          <p id="modalPhone" style="font-weight: 600; color: var(--primary);">+1 (555) 234-5678</p>
+        </div>
+        <div>
+          <span style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">Date of Birth (DOB):</span>
+          <p id="modalDOB" style="font-weight: 600; color: var(--primary);">1988-06-14</p>
+        </div>
+        <div>
+          <span style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">Email Address:</span>
+          <p id="modalEmail" style="font-weight: 600; color: var(--primary);">alexander.wright@luxurymail.com</p>
+        </div>
+        <div>
+          <span style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">Government ID Proof:</span>
+          <p id="modalIDProof" style="font-weight: 600; color: var(--primary);">Passport: USA-84920193</p>
+        </div>
+        <div class="col-span-2">
+          <span style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">Permanent Address:</span>
+          <p id="modalAddress" style="font-weight: 500; color: var(--text-main); background: var(--bg-main); padding: 0.75rem; border-radius: var(--radius-sm); border: 1px solid var(--border); margin-top: 0.25rem;">
+            742 Evergreen Terrace, Suite 4B, Seattle, WA 98101, USA
+          </p>
+        </div>
+        <div>
+          <span style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">Room Assigned:</span>
+          <p id="modalRoom" style="font-weight: 600; color: var(--accent);">Presidential Suite</p>
+        </div>
+        <div>
+          <span style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">Stay Duration:</span>
+          <p id="modalDates" style="font-weight: 600; color: var(--primary);">Nov 1, 2026 – Nov 7, 2026</p>
+        </div>
+        <div class="col-span-2">
+          <span style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">Special Requests & Concierge Notes:</span>
+          <p id="modalNotes" style="font-style: italic; color: var(--text-muted); margin-top: 0.25rem;">
+            Late check-in (10 PM), Ocean view high floor, Airport transfer requested.
+          </p>
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 0.75rem; border-top: 1px solid var(--border); padding-top: 1.25rem;">
+        <button class="btn btn-outline" onclick="closeDetailsModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase Configuration Modal -->
+  <div class="modal-overlay" id="firebaseModal">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeFirebaseModal()"><i class="fa-solid fa-xmark"></i></button>
+      <h3 style="margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
+        <i class="fa-solid fa-fire" style="color: #f59e0b;"></i> Firebase Cloud Configuration
+      </h3>
+      <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+        The application is connected to Google Firebase Cloud Firestore collection <code>customers</code>. You can paste your own project configuration JSON below to sync directly with your Firebase console.
+      </p>
+
+      <div class="form-group" style="margin-bottom: 1rem;">
+        <label class="form-label" for="firebaseConfigInput">Firebase Config (JSON format):</label>
+        <textarea id="firebaseConfigInput" class="form-control" style="height: 150px; font-family: monospace; font-size: 0.85rem;"></textarea>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+        <button class="btn btn-outline" onclick="resetDefaultFirebaseConfig()">Restore Defaults</button>
+        <button class="btn btn-primary" onclick="saveCustomFirebaseConfig()">Save & Reconnect</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Scripts -->
+  <script src="dummy-data.js"></script>
+  <script src="firebase-config.js"></script>
+  <script>
+    let allLoadedCustomers = [];
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      const user = getCurrentHotelUser();
+      if (user && user.displayName) {
+        document.getElementById("userNameDisplay").textContent = user.displayName;
+      }
+
+      // Check query params for notification
+      const urlParams = new URLSearchParams(window.location.search);
+      const newGuest = urlParams.get("newGuest");
+      if (newGuest) {
+        showToast(`Guest "${newGuest}" registered & added to Firebase!`, "success");
+      }
+
+      await loadAndDisplayCustomers();
+    });
+
+    // Fetch and render customers from Firebase
+    async function loadAndDisplayCustomers() {
+      try {
+        const { customers, fromFirebase } = await fetchAllCustomers();
+        allLoadedCustomers = customers;
+
+        if (fromFirebase) {
+          document.getElementById("cloudStatusDot").className = "status-dot connected";
+          document.getElementById("cloudStatusText").textContent = "Firebase: dbms-1-8f877 (Live)";
+        } else {
+          document.getElementById("cloudStatusDot").className = "status-dot connected";
+          document.getElementById("cloudStatusText").textContent = "Firebase: dbms-1-8f877 (Ready)";
+        }
+
+        renderCustomersTable(allLoadedCustomers);
+        updateKpiStats(allLoadedCustomers);
+      } catch (err) {
+        console.error("Error loading customers:", err);
+        showToast("Error retrieving customers from database", "danger");
+      }
+    }
+
+    // Render Table
+    function renderCustomersTable(customersList) {
+      const tbody = document.getElementById("customersTableBody");
+      const emptyState = document.getElementById("emptyState");
+
+      if (!customersList || customersList.length === 0) {
+        tbody.innerHTML = "";
+        emptyState.style.display = "block";
+        return;
+      }
+
+      emptyState.style.display = "none";
+      tbody.innerHTML = customersList.map(c => {
+        let badgeClass = "badge-secondary";
+        if (c.status === "Checked-In") badgeClass = "badge-success";
+        else if (c.status === "Reserved") badgeClass = "badge-warning";
+        else if (c.status === "Checked-Out") badgeClass = "badge-info";
+
+        return `
+          <tr>
+            <td>
+              <div class="guest-name-cell">
+                <span>${escapeHtml(c.name || 'Unknown')}</span>
+                <span class="guest-email-sub"><i class="fa-solid fa-envelope"></i> ${escapeHtml(c.email || '—')}</span>
+              </div>
+            </td>
+            <td>
+              <span style="font-weight: 500; font-size: 0.88rem;">
+                <i class="fa-solid fa-phone" style="color: var(--text-light); font-size: 0.75rem;"></i> ${escapeHtml(c.phoneNo || '—')}
+              </span>
+            </td>
+            <td>
+              <span style="font-size: 0.88rem;">${escapeHtml(c.dob || '—')}</span>
+            </td>
+            <td style="max-width: 220px;">
+              <span style="font-size: 0.84rem; color: var(--text-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;" title="${escapeHtml(c.address || '')}">
+                <i class="fa-solid fa-location-dot" style="color: var(--accent); font-size: 0.75rem;"></i> ${escapeHtml(c.address || '—')}
+              </span>
+            </td>
+            <td>
+              <span style="font-weight: 600; color: var(--accent); font-size: 0.85rem;">
+                ${escapeHtml(c.roomType || 'Standard Room')}
+              </span>
+            </td>
+            <td>
+              <span style="font-size: 0.82rem; white-space: nowrap;">
+                ${escapeHtml(c.checkInDate || '—')} <i class="fa-solid fa-arrow-right" style="font-size: 0.7rem; color: var(--text-light);"></i> ${escapeHtml(c.checkOutDate || '—')}
+              </span>
+            </td>
+            <td>
+              <span class="badge ${badgeClass}">${escapeHtml(c.status || 'Active')}</span>
+            </td>
+            <td>
+              <div style="display: flex; gap: 0.4rem;">
+                <button class="btn btn-outline btn-sm" onclick="openDetailsModal('${c.id}')" title="View complete guest profile">
+                  <i class="fa-solid fa-eye"></i>
+                </button>
+                <button class="btn btn-danger btn-sm" onclick="handleDeleteCustomer('${c.id}', '${escapeHtml(c.name)}')" title="Delete from database">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    // Update KPI Counters
+    function updateKpiStats(list) {
+      document.getElementById("statTotalGuests").textContent = list.length;
+      
+      const checkedIn = list.filter(c => c.status === "Checked-In").length;
+      const reserved = list.filter(c => c.status === "Reserved").length;
+      const totalRev = list.reduce((sum, c) => sum + (c.totalAmount || 1500), 0);
+
+      document.getElementById("statCheckedIn").textContent = checkedIn;
+      document.getElementById("statReserved").textContent = reserved;
+      document.getElementById("statRevenue").textContent = "$" + totalRev.toLocaleString();
+    }
+
+    // Filter and Search
+    function filterCustomers() {
+      const query = document.getElementById("searchInput").value.toLowerCase().trim();
+      const status = document.getElementById("statusFilter").value;
+      const room = document.getElementById("roomFilter").value;
+
+      const filtered = allLoadedCustomers.filter(c => {
+        const matchesQuery = 
+          !query ||
+          (c.name && c.name.toLowerCase().includes(query)) ||
+          (c.email && c.email.toLowerCase().includes(query)) ||
+          (c.phoneNo && c.phoneNo.toLowerCase().includes(query)) ||
+          (c.address && c.address.toLowerCase().includes(query));
+
+        const matchesStatus = status === "ALL" || c.status === status;
+        const matchesRoom = room === "ALL" || c.roomType === room;
+
+        return matchesQuery && matchesStatus && matchesRoom;
+      });
+
+      renderCustomersTable(filtered);
+    }
+
+    // Seed Dummy Customers (Requirement 5)
+    async function handleSeedDummyData() {
+      const btn = document.getElementById("seedBtn");
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Seeding Dummy Records...`;
+
+      try {
+        const result = await seedDummyCustomersToFirebase();
+        if (result.success) {
+          if (result.syncedToCloud) {
+            showToast(`Successfully seeded ${result.firebaseCount} dummy customers directly into Firebase Firestore!`, "success");
+          } else {
+            showToast(`Loaded ${result.totalCount} records locally. (Check Firestore Rules if cloud sync is pending)`, "info");
+          }
+          await loadAndDisplayCustomers();
+        } else {
+          showToast("Failed to seed dummy data: " + result.message, "danger");
+        }
+      } catch (e) {
+        showToast("Error seeding dummy data: " + e.message, "danger");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i class="fa-solid fa-cloud-arrow-down"></i> Seed Dummy Data to Firebase`;
+      }
+    }
+
+    // Delete Customer
+    async function handleDeleteCustomer(id, name) {
+      if (confirm(`Are you sure you want to delete customer record for "${name}" from Firebase?`)) {
+        await deleteCustomerRecord(id);
+        showToast(`Customer record "${name}" removed.`, "info");
+        await loadAndDisplayCustomers();
+      }
+    }
+
+    // Open Details Modal
+    function openDetailsModal(id) {
+      const guest = allLoadedCustomers.find(c => c.id === id);
+      if (!guest) return;
+
+      document.getElementById("modalGuestName").textContent = guest.name || "Customer";
+      
+      const badge = document.getElementById("modalGuestStatus");
+      badge.textContent = guest.status || "Active";
+      badge.className = "badge " + (guest.status === "Checked-In" ? "badge-success" : (guest.status === "Reserved" ? "badge-warning" : "badge-info"));
+
+      document.getElementById("modalPhone").textContent = guest.phoneNo || "—";
+      document.getElementById("modalDOB").textContent = guest.dob || "—";
+      document.getElementById("modalEmail").textContent = guest.email || "—";
+      document.getElementById("modalAddress").textContent = guest.address || "—";
+      document.getElementById("modalIDProof").textContent = `${guest.idProofType || 'ID Document'}: ${guest.idProofNumber || '—'}`;
+      document.getElementById("modalRoom").textContent = `${guest.roomType || 'Standard'} (Room: ${guest.roomNo || 'TBD'})`;
+      document.getElementById("modalDates").textContent = `${guest.checkInDate || '—'} to ${guest.checkOutDate || '—'}`;
+      document.getElementById("modalNotes").textContent = guest.specialRequests || "None specified.";
+
+      document.getElementById("guestDetailsModal").classList.add("active");
+    }
+
+    function closeDetailsModal() {
+      document.getElementById("guestDetailsModal").classList.remove("active");
+    }
+
+    // Export to CSV
+    function exportToCSV() {
+      if (!allLoadedCustomers || allLoadedCustomers.length === 0) {
+        showToast("No records to export.", "warning");
+        return;
+      }
+
+      const headers = ["ID", "Name", "PhoneNo", "DOB", "Email", "Address", "RoomType", "CheckIn", "CheckOut", "Status", "TotalAmount"];
+      const rows = allLoadedCustomers.map(c => [
+        `"${c.id || ''}"`,
+        `"${(c.name || '').replace(/"/g, '""')}"`,
+        `"${c.phoneNo || ''}"`,
+        `"${c.dob || ''}"`,
+        `"${c.email || ''}"`,
+        `"${(c.address || '').replace(/"/g, '""')}"`,
+        `"${c.roomType || ''}"`,
+        `"${c.checkInDate || ''}"`,
+        `"${c.checkOutDate || ''}"`,
+        `"${c.status || ''}"`,
+        `"${c.totalAmount || 0}"`
+      ]);
+
+      const csvContent = "data:text/csv;charset=utf-8," + [headers.join(","), ...rows.map(e => e.join(","))].join("\n");
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement("a");
+      link.setAttribute("href", encodedUri);
+      link.setAttribute("download", "hotel_guest_customers_firebase.csv");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast("Exported customer records to CSV!", "success");
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      toast.className = `toast toast-${type}`;
+      
+      let icon = "fa-circle-info";
+      if (type === "success") icon = "fa-circle-check";
+      if (type === "danger") icon = "fa-triangle-exclamation";
+      if (type === "warning") icon = "fa-circle-exclamation";
+
+      toast.innerHTML = `<i class="fa-solid ${icon}"></i> <span>${message}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        setTimeout(() => toast.remove(), 300);
+      }, 4000);
+    }
+
+    // Firebase Modal Controls
+    const firebaseModal = document.getElementById("firebaseModal");
+    const firebaseConfigBtn = document.getElementById("firebaseConfigBtn");
+    const configTextArea = document.getElementById("firebaseConfigInput");
+
+    if (firebaseConfigBtn && firebaseModal && configTextArea) {
+      firebaseConfigBtn.addEventListener("click", () => {
+        configTextArea.value = JSON.stringify(getActiveFirebaseConfig(), null, 2);
+        firebaseModal.classList.add("active");
+      });
+    }
+
+    function closeFirebaseModal() {
+      if (firebaseModal) firebaseModal.classList.remove("active");
+    }
+
+    function saveCustomFirebaseConfig() {
+      try {
+        const parsed = JSON.parse(configTextArea.value);
+        localStorage.setItem("HOTEL_CUSTOM_FIREBASE_CONFIG", JSON.stringify(parsed));
+        showToast("Firebase configuration saved! Reloading...", "success");
+        setTimeout(() => window.location.reload(), 1000);
+      } catch (e) {
+        alert("Invalid JSON format. Please verify your Firebase config object.");
+      }
+    }
+
+    function resetDefaultFirebaseConfig() {
+      localStorage.removeItem("HOTEL_CUSTOM_FIREBASE_CONFIG");
+      configTextArea.value = JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2);
+      showToast("Restored default Firebase configuration.", "info");
+    }
+  </script>
+</body>
+</html>

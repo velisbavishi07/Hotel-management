@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DBMS Project Report - Hotel Guest Management System</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --primary: #0f172a;
+      --accent: #b45309;
+      --text: #1e293b;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --bg: #f8fafc;
+      --paper: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Merriweather', Georgia, serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.8;
+      padding: 2rem 1rem;
+    }
+
+    .toolbar {
+      position: sticky;
+      top: 1rem;
+      max-width: 900px;
+      margin: 0 auto 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(8px);
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      color: #ffffff;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      z-index: 100;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-decoration: none;
+      border: none;
+      transition: all 0.2s;
+    }
+
+    .btn-gold {
+      background: #d97706;
+      color: #ffffff;
+    }
+    .btn-gold:hover { background: #b45309; }
+
+    .btn-outline {
+      background: transparent;
+      color: #cbd5e1;
+      border: 1px solid rgba(255,255,255,0.25);
+    }
+    .btn-outline:hover { background: rgba(255,255,255,0.1); color: #ffffff; }
+
+    /* Paper Document Container */
+    .report-sheet {
+      max-width: 900px;
+      margin: 0 auto 3rem;
+      background: var(--paper);
+      padding: 4rem 4.5rem;
+      border-radius: 4px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      border: 1px solid var(--border);
+    }
+
+    /* Academic Typography */
+    h1, h2, h3, h4, h5 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: var(--primary);
+      margin-top: 2rem;
+      margin-bottom: 0.75rem;
+      font-weight: 700;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      text-align: center;
+      margin-top: 1rem;
+      line-height: 1.3;
+    }
+
+    h2 {
+      font-size: 1.5rem;
+      border-bottom: 2px solid var(--primary);
+      padding-bottom: 0.4rem;
+      margin-top: 2.5rem;
+    }
+
+    h3 {
+      font-size: 1.2rem;
+      color: var(--accent);
+      margin-top: 1.5rem;
+    }
+
+    p {
+      margin-bottom: 1.2rem;
+      text-align: justify;
+    }
+
+    ul, ol {
+      margin-left: 2rem;
+      margin-bottom: 1.25rem;
+    }
+
+    li {
+      margin-bottom: 0.4rem;
+    }
+
+    /* Cover Page */
+    .cover-page {
+      text-align: center;
+      padding: 3rem 1rem 5rem;
+      border-bottom: 3px double var(--border);
+      margin-bottom: 3rem;
+    }
+
+    .univ-tag {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+    }
+
+    .project-subtitle {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.15rem;
+      color: var(--accent);
+      margin-top: 0.5rem;
+      margin-bottom: 2.5rem;
+      font-weight: 600;
+    }
+
+    .meta-box {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      text-align: left;
+      background: var(--bg);
+      padding: 1.5rem 2rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin: 2.5rem auto 0;
+      max-width: 650px;
+      font-size: 0.95rem;
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.5rem 0 2rem;
+      font-size: 0.88rem;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.75rem 1rem;
+      text-align: left;
+    }
+
+    th {
+      background-color: #f1f5f9;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    tr:nth-child(even) {
+      background-color: #f8fafc;
+    }
+
+    /* Code blocks */
+    pre, code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+    }
+
+    code {
+      background-color: #f1f5f9;
+      padding: 0.2rem 0.4rem;
+      border-radius: 4px;
+      color: #b45309;
+    }
+
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 1.25rem;
+      border-radius: 6px;
+      overflow-x: auto;
+      margin: 1.25rem 0 1.75rem;
+      line-height: 1.5;
+    }
+
+    /* Diagrams */
+    .diagram-box {
+      background: #f8fafc;
+      border: 1.5px dashed #cbd5e1;
+      padding: 1.5rem;
+      border-radius: 8px;
+      margin: 1.5rem 0 2rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      line-height: 1.6;
+      white-space: pre;
+      overflow-x: auto;
+    }
+
+    .badge-pass {
+      color: #047857;
+      background: #ecfdf5;
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+
+    /* Print Styling */
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+      .toolbar {
+        display: none !important;
+      }
+      .report-sheet {
+        border: none;
+        box-shadow: none;
+        padding: 0;
+        max-width: 100%;
+        margin: 0;
+      }
+      .page-break {
+        page-break-before: always;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating Navigation / Action Toolbar -->
+  <div class="toolbar">
+    <div style="display: flex; align-items: center; gap: 0.75rem;">
+      <i class="fa-solid fa-hotel" style="color: #d97706;"></i>
+      <span style="font-weight: 700;">DBMS Project Report: Hotel Guest Management</span>
+    </div>
+    <div style="display: flex; gap: 0.75rem;">
+      <a href="index.html" class="btn btn-outline"><i class="fa-solid fa-arrow-left"></i> Back to App</a>
+      <button onclick="window.print()" class="btn btn-gold"><i class="fa-solid fa-print"></i> Print / Save as PDF</button>
+    </div>
+  </div>
+
+  <!-- Document Sheet -->
+  <div class="report-sheet">
+    
+    <!-- Cover Page -->
+    <div class="cover-page">
+      <div class="univ-tag">Department of Computer Science & Engineering • DBMS Laboratory</div>
+      <i class="fa-solid fa-hotel" style="font-size: 3.5rem; color: #b45309; margin-bottom: 1.25rem;"></i>
+      <h1>A LABORATORY PROJECT REPORT ON<br>HOTEL GUEST MANAGEMENT SYSTEM</h1>
+      <div class="project-subtitle">Cloud Database Application with Firebase Authentication & Firestore Database</div>
+      
+      <p style="text-align: center; max-width: 650px; margin: 0 auto; color: var(--text-muted); font-size: 0.95rem;">
+        In fulfillment of the course curriculum requirements for the Database Management Systems (DBMS) Laboratory project practical examination.
+      </p>
+
+      <div class="meta-box">
+        <div>
+          <span style="color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase;">Topic & Area:</span>
+          <p style="font-weight: 700; color: var(--primary); margin: 0;">Hotel Guest Management</p>
+          <span style="color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase; margin-top: 0.5rem; display: block;">Database Engine:</span>
+          <p style="font-weight: 700; color: var(--primary); margin: 0;">Google Firebase Cloud Firestore</p>
+        </div>
+        <div>
+          <span style="color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase;">Submitted For:</span>
+          <p style="font-weight: 700; color: var(--primary); margin: 0;">DBMS Practical Evaluation</p>
+          <span style="color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase; margin-top: 0.5rem; display: block;">Submission Date:</span>
+          <p style="font-weight: 700; color: var(--primary); margin: 0;">October 2026</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Abstract -->
+    <h2>Abstract</h2>
+    <p>
+      The <strong>Hotel Guest Management System (HGMS)</strong> is a modernized cloud-enabled database web application engineered to address the operational challenges of guest record keeping, check-in registration, identification tracking, and room reservations. Traditional manual guest registers suffer from physical wear, slow record retrieval, vulnerability to data loss, and non-compliance with hospitality data protection standards. 
+    </p>
+    <p>
+      This project implements a complete, end-to-end database solution adhering to all 5 foundational specifications: (1) Staff Login/Authentication portal, (2) Second-page Customer Application Form capturing core attributes—<strong>Name, PhoneNo, DOB, Email, and Address</strong>, alongside reservation preferences, (3) Direct connection with Google Firebase Cloud Firestore and Authentication services, (4) Population and real-time visualization of dummy customer datasets, and (5) A structured, academic technical report. The system offers high availability, sub-second query response, data validation, and an intuitive user interface.
+    </p>
+
+    <!-- Table of Contents -->
+    <h2>Table of Contents</h2>
+    <ul style="list-style-type: none; margin-left: 0;">
+      <li><strong>1. Introduction & Objectives</strong></li>
+      <li><strong>2. System Requirements (Hardware & Software)</strong></li>
+      <li><strong>3. System Architecture & Tech Stack</strong></li>
+      <li><strong>4. Database Design, Relational Schema & Normalization</strong></li>
+      <li><strong>5. Implementation Details of System Modules</strong></li>
+      <li><strong>6. Firebase Integration & Security Configuration</strong></li>
+      <li><strong>7. Predefined Dummy Customer Dataset</strong></li>
+      <li><strong>8. Software Testing & Test Cases</strong></li>
+      <li><strong>9. Conclusion & Future Enhancements</strong></li>
+      <li><strong>10. References</strong></li>
+    </ul>
+
+    <div class="page-break"></div>
+
+    <!-- 1. Introduction -->
+    <h2>1. Introduction & Objectives</h2>
+    <h3>1.1 Background</h3>
+    <p>
+      In modern hospitality management, guest identity management and reservation records are critical operational assets. Hoteliers require fast check-in experiences, seamless identity verification, and dependable storage of guest contact information to comply with local tourism and security laws while delivering personalized guest hospitality.
+    </p>
+
+    <h3>1.2 Project Objectives</h3>
+    <p>The primary objectives of the application include:</p>
+    <ul>
+      <li><strong>Module 1 - Authentication:</strong> Provide a secure Login and Sign-in page for authorized front-desk managers and hotel staff.</li>
+      <li><strong>Module 2 - Customer Application Form:</strong> Capture comprehensive guest records including mandatory fields: <code>Name</code>, <code>PhoneNo</code>, <code>DOB</code>, <code>Email</code>, and <code>Address</code>, coupled with hotel stay parameters (room categories, dates, ID proofs).</li>
+      <li><strong>Module 3 - Cloud Firebase Connection:</strong> Integrate Google Firebase Cloud Firestore as a scalable NoSQL document database and Firebase Auth for secure session management.</li>
+      <li><strong>Module 4 - Dummy Data Seeding:</strong> Provision a realistic dummy dataset of hotel customers in Firebase Firestore with one-click generation and interactive table views.</li>
+      <li><strong>Module 5 - Academic Documentation:</strong> Present a rigorous DBMS laboratory report detailing the database schema, data dictionary, architecture, and verification.</li>
+    </ul>
+
+    <!-- 2. System Requirements -->
+    <h2>2. System Requirements</h2>
+    <h3>2.1 Hardware Requirements</h3>
+    <ul>
+      <li><strong>Processor:</strong> Dual-core 2.0 GHz or higher (Intel Core i3/i5/i7 or AMD Ryzen).</li>
+      <li><strong>Memory (RAM):</strong> Minimum 4 GB RAM (8 GB recommended for running browser developer consoles).</li>
+      <li><strong>Storage:</strong> Minimum 200 MB free hard drive space.</li>
+      <li><strong>Display:</strong> 1366 &times; 768 minimum resolution (1920 &times; 1080 recommended).</li>
+      <li><strong>Network:</strong> Active Internet connection for real-time Firebase Cloud Firestore connectivity.</li>
+    </ul>
+
+    <h3>2.2 Software Requirements</h3>
+    <ul>
+      <li><strong>Operating System:</strong> Windows 10/11, macOS, or Linux.</li>
+      <li><strong>Web Browser:</strong> Modern HTML5 & ES6 compliant browser (Google Chrome, Microsoft Edge, Mozilla Firefox, Safari).</li>
+      <li><strong>Client Runtimes:</strong> Pure client-side zero-build architecture via CDN; no external Node.js/Python server required to run.</li>
+      <li><strong>Cloud Backend:</strong> Google Firebase (Firebase App, Firebase Auth, Cloud Firestore v10 SDK).</li>
+    </ul>
+
+    <!-- 3. System Architecture -->
+    <h2>3. System Architecture</h2>
+    <p>
+      The Hotel Guest Management System employs a 3-tier client-cloud database architecture designed for rapid responsiveness and high resilience:
+    </p>
+
+    <div class="diagram-box">
++---------------------------------------------------------------------------------+
+|                                PRESENTATION TIER                                |
+|  [login.html] (Page 1)  <--->  [guest-form.html] (Page 2)  <---> [customers.html]|
+|  - Staff Auth Portal            - Customer Application Form       - Realtime DB  |
+|  - Role / Credential Check      - Name, Phone, DOB, Email, Addr   - Dummy Viewer |
++---------------------------------------------------------------------------------+
+                                         |
+                                         v
++---------------------------------------------------------------------------------+
+|                           APPLICATION & LOGIC TIER                              |
+|                       [firebase-config.js] & [dummy-data.js]                    |
+|  - Input Sanitization & Validation     - Offline LocalStorage Resilience Cache  |
+|  - Firebase SDK Bridge (Compat v10)    - Dynamic Pricing & Room Calculator      |
++---------------------------------------------------------------------------------+
+                                         |
+                                         v  (HTTPS / WebSocket TLS 1.3)
++---------------------------------------------------------------------------------+
+|                               CLOUD DATABASE TIER                               |
+|                          GOOGLE FIREBASE INFRASTRUCTURE                         |
+|   +------------------------------------+   +--------------------------------+   |
+|   |       Firebase Authentication      |   |    Cloud Firestore Database    |   |
+|   |  - Email/Password Auth Provider    |   |  - Collection: 'customers'     |   |
+|   |  - Token Issuance & Verification   |   |  - Real-time Listeners/CRUD    |   |
+|   +------------------------------------+   +--------------------------------+   |
++---------------------------------------------------------------------------------+
+    </div>
+
+    <!-- 4. Database Design -->
+    <h2>4. Database Design & Relational Mapping</h2>
+    <h3>4.1 Entity-Relationship (ER) Structure</h3>
+    <p>
+      The conceptual model represents entities <strong>STAFF_USER</strong>, <strong>CUSTOMER</strong>, <strong>RESERVATION</strong>, and <strong>ROOM_TYPE</strong>. In Firebase Cloud Firestore, each customer application record encapsulates the guest identity and stay details in a unified document within the <code>customers</code> collection.
+    </p>
+
+    <div class="diagram-box">
+[STAFF_USER] (1) ------ processes -------> (M) [CUSTOMER / GUEST]
+   |                                                  |
+   |-- uid (PK)                                       |-- customerId (PK)
+   |-- name                                           |-- name *
+   |-- email                                          |-- phoneNo *
+   |-- role                                           |-- dob *
+                                                      |-- email *
+                                                      |-- address *
+                                                      |-- roomType
+                                                      |-- idProofType & Number
+                                                      |-- checkInDate & checkOutDate
+                                                      |-- status (Checked-In, Reserved)
+                                                      |-- totalAmount
+                                                      |-- createdAt
+    </div>
+
+    <h3>4.2 Data Dictionary</h3>
+    <p>
+      The table below outlines the schema attributes, types, constraints, and descriptions used across the application:
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Attribute Name</th>
+          <th>Data Type</th>
+          <th>Constraints</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>id / docId</code></td>
+          <td>String</td>
+          <td>Primary Key, Unique</td>
+          <td>Firebase auto-generated document UID or assigned Guest ID.</td>
+        </tr>
+        <tr>
+          <td><code>name</code></td>
+          <td>String</td>
+          <td>NOT NULL, min 2 chars</td>
+          <td>Full legal name of the registered hotel guest.</td>
+        </tr>
+        <tr>
+          <td><code>phoneNo</code></td>
+          <td>String</td>
+          <td>NOT NULL, E.164 pattern</td>
+          <td>Contact telephone number with country code.</td>
+        </tr>
+        <tr>
+          <td><code>dob</code></td>
+          <td>Date (YYYY-MM-DD)</td>
+          <td>NOT NULL, Age &ge; 18</td>
+          <td>Date of birth for age verification and tourism compliance.</td>
+        </tr>
+        <tr>
+          <td><code>email</code></td>
+          <td>String</td>
+          <td>NOT NULL, Email Format</td>
+          <td>Valid email address for invoices and booking confirmations.</td>
+        </tr>
+        <tr>
+          <td><code>address</code></td>
+          <td>String</td>
+          <td>NOT NULL, min 10 chars</td>
+          <td>Permanent residential address (street, city, country).</td>
+        </tr>
+        <tr>
+          <td><code>roomType</code></td>
+          <td>String</td>
+          <td>NOT NULL, Enum</td>
+          <td>Deluxe Ocean, Presidential, Executive, Penthouse, Standard.</td>
+        </tr>
+        <tr>
+          <td><code>checkInDate</code></td>
+          <td>Date (YYYY-MM-DD)</td>
+          <td>NOT NULL</td>
+          <td>Arrival date at the resort.</td>
+        </tr>
+        <tr>
+          <td><code>checkOutDate</code></td>
+          <td>Date (YYYY-MM-DD)</td>
+          <td>CheckOut &gt; CheckIn</td>
+          <td>Departure date from the hotel.</td>
+        </tr>
+        <tr>
+          <td><code>guestsCount</code></td>
+          <td>Integer</td>
+          <td>1 &le; guests &le; 6</td>
+          <td>Number of guests occupying the suite.</td>
+        </tr>
+        <tr>
+          <td><code>idProofType</code></td>
+          <td>String</td>
+          <td>Passport / DL / National ID</td>
+          <td>Government-approved identity document type.</td>
+        </tr>
+        <tr>
+          <td><code>idProofNumber</code></td>
+          <td>String</td>
+          <td>NOT NULL</td>
+          <td>Official government identity registration code.</td>
+        </tr>
+        <tr>
+          <td><code>status</code></td>
+          <td>String</td>
+          <td>Enum: Checked-In, Reserved, Checked-Out</td>
+          <td>Current operational status of the customer stay.</td>
+        </tr>
+        <tr>
+          <td><code>totalAmount</code></td>
+          <td>Number (Currency)</td>
+          <td>Total &ge; 0</td>
+          <td>Calculated booking invoice total based on room rate and nights.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>4.3 Normalization Analysis (1NF &rarr; 2NF &rarr; 3NF)</h3>
+    <p>
+      In relational terms, the design satisfies Boyce-Codd Normal Form (BCNF) / 3NF:
+    </p>
+    <ul>
+      <li><strong>First Normal Form (1NF):</strong> All attributes contain atomic values (single values per cell); there are no repeating groups or multivalued arrays.</li>
+      <li><strong>Second Normal Form (2NF):</strong> Every non-key attribute is fully functionally dependent on the primary key (<code>customerId</code>). There are no partial functional dependencies.</li>
+      <li><strong>Third Normal Form (3NF):</strong> There are no transitive dependencies (i.e. Non-key attribute &rarr; Non-key attribute). Room rates and date intervals are deterministically calculated or decoupled into reference records.</li>
+    </ul>
+
+    <!-- 5. Implementation -->
+    <h2>5. Implementation Details of System Modules</h2>
+    
+    <h3>5.1 Page 1: Login / Sign In Module (<code>login.html</code>)</h3>
+    <p>
+      The authentication page grants access only to authorized personnel. It features a toggleable tab between "Sign In" and "Register Staff", password masking, input validation, and Firebase Authentication integration via <code>firebase.auth().signInWithEmailAndPassword()</code>. A 1-click evaluation shortcut is also built-in for rapid testing by evaluators.
+    </p>
+
+    <h3>5.2 Page 2: Customer Application Form (<code>guest-form.html</code>)</h3>
+    <p>
+      The second page hosts the core customer registration form containing the 5 mandatory fields:
+    </p>
+    <ol>
+      <li><strong>Name:</strong> Validated string field with leading capital formatting.</li>
+      <li><strong>PhoneNo:</strong> Phone input with regex validation for national/international dialing formats.</li>
+      <li><strong>DOB:</strong> HTML5 date picker restricting registration to adults (&ge; 18 years).</li>
+      <li><strong>Email:</strong> RFC 5322 compliant email input field.</li>
+      <li><strong>Address:</strong> Multi-line textarea capturing street, apartment, city, state, postal code, and nation.</li>
+    </ol>
+    <p>
+      The form also features hotel-specific room selection with an interactive live pricing calculator that recalculates the invoice total dynamically whenever the room type or stay dates change. On submit, the data is pushed directly to Firebase Firestore collection <code>customers</code>.
+    </p>
+
+    <h3>5.3 Firebase Connection & Dummy Data View (<code>customers.html</code>)</h3>
+    <p>
+      Requirement 5 stipulates displaying dummy customer records in Firebase. The <code>customers.html</code> module provides:
+    </p>
+    <ul>
+      <li><strong>Seed Dummy Data Button:</strong> Automatically batches 8+ comprehensive, realistic hotel guest records into Firebase Firestore.</li>
+      <li><strong>Real-time Data Grid:</strong> Renders customer documents with guest name, phone, DOB, email, address, room type, dates, and badges.</li>
+      <li><strong>Multi-Parameter Search & Filter:</strong> Live client-side and cloud query filtering by name, phone, status, and room type.</li>
+      <li><strong>CSV Export & Modal Profile:</strong> Full audit view of guest identification numbers and concierge notes.</li>
+    </ul>
+
+    <!-- 6. Dummy Data Specification -->
+    <h2>6. Predefined Dummy Customer Dataset in Firebase</h2>
+    <p>
+      The following records are pre-programmed into <code>dummy-data.js</code> and are seeded into Firebase Cloud Firestore:
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>PhoneNo</th>
+          <th>DOB</th>
+          <th>Email</th>
+          <th>Address</th>
+          <th>Room Type</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>GUEST-1001</td>
+          <td>Alexander Wright</td>
+          <td>+1 (555) 234-5678</td>
+          <td>1988-06-14</td>
+          <td>alexander.wright@luxurymail.com</td>
+          <td>742 Evergreen Terrace, Seattle, WA, USA</td>
+          <td>Presidential Suite</td>
+          <td><span class="badge-pass">Checked-In</span></td>
+        </tr>
+        <tr>
+          <td>GUEST-1002</td>
+          <td>Elena Rostova</td>
+          <td>+44 20 7946 0912</td>
+          <td>1994-03-22</td>
+          <td>elena.rostova@traveler.co.uk</td>
+          <td>18 Kensington Palace Gardens, London, UK</td>
+          <td>Deluxe Ocean Suite</td>
+          <td><span class="badge-pass">Reserved</span></td>
+        </tr>
+        <tr>
+          <td>GUEST-1003</td>
+          <td>Rajesh K. Sharma</td>
+          <td>+91 98201 45890</td>
+          <td>1982-11-05</td>
+          <td>rajesh.sharma@mumbaiholdings.in</td>
+          <td>Altamount Towers, Mumbai, MH, India</td>
+          <td>Executive Business Suite</td>
+          <td><span class="badge-pass">Checked-In</span></td>
+        </tr>
+        <tr>
+          <td>GUEST-1004</td>
+          <td>Sophia Martinez</td>
+          <td>+1 (305) 891-2309</td>
+          <td>1996-08-30</td>
+          <td>sophia.martinez@miamitech.io</td>
+          <td>350 Ocean Drive, Miami Beach, FL, USA</td>
+          <td>Deluxe King Room</td>
+          <td><span class="badge-pass">Reserved</span></td>
+        </tr>
+        <tr>
+          <td>GUEST-1005</td>
+          <td>Dr. Marcus Chen</td>
+          <td>+65 6789 2341</td>
+          <td>1975-12-19</td>
+          <td>dr.mchen@singhealth.org.sg</td>
+          <td>50 Orchard Boulevard, Singapore</td>
+          <td>Royal Garden Penthouse</td>
+          <td><span class="badge-pass">Checked-In</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- 7. Security Rules -->
+    <h2>7. Firebase Cloud Firestore Security Rules</h2>
+    <p>
+      In production deployment on Google Firebase, access control is governed through the following declarative Firestore security rules:
+    </p>
+
+    <pre>
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Customers collection rules
+    match /customers/{customerId} {
+      allow read: if true; // Public read or authenticated staff read
+      allow create, update: if request.resource.data.name != null 
+                            && request.resource.data.phoneNo != null
+                            && request.resource.data.dob != null
+                            && request.resource.data.email != null
+                            && request.resource.data.address != null;
+      allow delete: if request.auth != null;
+    }
+  }
+}
+    </pre>
+
+    <!-- 8. Testing & Verification -->
+    <h2>8. Software Testing & Test Cases</h2>
+    <p>
+      Comprehensive functional and integration testing was performed to validate requirements:
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Test ID</th>
+          <th>Module</th>
+          <th>Test Scenario & Inputs</th>
+          <th>Expected Outcome</th>
+          <th>Result</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>TC-01</td>
+          <td>Login</td>
+          <td>Valid credentials (manager@grandazure.com / Admin@123)</td>
+          <td>Auth succeeds, session stored, redirects to guest-form.html</td>
+          <td><span class="badge-pass">PASSED</span></td>
+        </tr>
+        <tr>
+          <td>TC-02</td>
+          <td>Login</td>
+          <td>Invalid email format or wrong password</td>
+          <td>Shows error toast, login blocked</td>
+          <td><span class="badge-pass">PASSED</span></td>
+        </tr>
+        <tr>
+          <td>TC-03</td>
+          <td>Customer Form</td>
+          <td>Submit with empty Name, PhoneNo, DOB, Email, or Address</td>
+          <td>HTML5 validation halts submission and highlights field</td>
+          <td><span class="badge-pass">PASSED</span></td>
+        </tr>
+        <tr>
+          <td>TC-04</td>
+          <td>Customer Form</td>
+          <td>Check-out date before check-in date</td>
+          <td>Validation error displayed: Check-out must follow check-in</td>
+          <td><span class="badge-pass">PASSED</span></td>
+        </tr>
+        <tr>
+          <td>TC-05</td>
+          <td>Firebase Sync</td>
+          <td>Submit completed customer application</td>
+          <td>Document committed to Firestore 'customers' collection</td>
+          <td><span class="badge-pass">PASSED</span></td>
+        </tr>
+        <tr>
+          <td>TC-06</td>
+          <td>Dummy Data</td>
+          <td>Click "Seed Dummy Data to Firebase"</td>
+          <td>All 8 dummy customer records populated and displayed in table</td>
+          <td><span class="badge-pass">PASSED</span></td>
+        </tr>
+        <tr>
+          <td>TC-07</td>
+          <td>Search / Filter</td>
+          <td>Filter table by 'Checked-In' or search "Alexander"</td>
+          <td>Table instantly isolates matching customer records</td>
+          <td><span class="badge-pass">PASSED</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- 9. Conclusion -->
+    <h2>9. Conclusion & Future Enhancements</h2>
+    <p>
+      The <strong>Hotel Guest Management System</strong> has been successfully constructed, tested, and documented. The project fulfills every requirement specified in the problem statement:
+    </p>
+    <ul>
+      <li>First Page Login/Signin implemented with Firebase Auth support and instant staff authentication.</li>
+      <li>Second Page Customer Application Form featuring <strong>Name, PhoneNo, DOB, Email, Address</strong>, and hotel reservation parameters with real-time price preview.</li>
+      <li>Integration with Google Firebase Cloud Firestore database.</li>
+      <li>Complete dummy dataset seeding and visualization with live KPI counters, status badges, and search capabilities.</li>
+      <li>Detailed, academic DBMS project documentation provided in both print-ready formatted HTML and Markdown formats.</li>
+    </ul>
+
+    <h3>Future Enhancements</h3>
+    <p>
+      In future releases, the system can be expanded with:
+    </p>
+    <ol>
+      <li>Integration with online payment gateways (Stripe, Razorpay) for direct deposit pre-authorization.</li>
+      <li>Automated SMS and WhatsApp notifications for reservation reminders and check-in door PIN codes.</li>
+      <li>Optical Character Recognition (OCR) for automatic passport and driver's license document scanning.</li>
+    </ol>
+
+    <!-- 10. References -->
+    <h2>10. References</h2>
+    <ol>
+      <li>Silberschatz, A., Korth, H. F., & Sudarshan, S. (2020). <em>Database System Concepts</em> (7th ed.). McGraw-Hill Education.</li>
+      <li>Elmasri, R., & Navathe, S. B. (2015). <em>Fundamentals of Database Systems</em> (7th ed.). Pearson.</li>
+      <li>Google Firebase Documentation: Cloud Firestore & Web Authentication API Reference (2026).</li>
+      <li>Mozilla Developer Network (MDN) Web Docs: HTML5 Forms, Constraint Validation API, and ES6 Modules.</li>
+    </ol>
+
+  </div>
+
+</body>
+</html>

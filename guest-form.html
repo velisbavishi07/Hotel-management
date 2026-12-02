@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Application Form - Grand Azure Hotel</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <!-- Firebase Compat CDN -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <nav class="navbar">
+    <a href="index.html" class="brand">
+      <div class="brand-icon">
+        <i class="fa-solid fa-hotel"></i>
+      </div>
+      <div>
+        <span class="brand-title">The Grand Azure</span>
+        <span class="brand-subtitle">Hotel Guest Management</span>
+      </div>
+    </a>
+
+    <ul class="nav-links">
+      <li><a href="guest-form.html" class="nav-link active"><i class="fa-solid fa-file-signature"></i> Guest Application Form</a></li>
+      <li><a href="customers.html" class="nav-link"><i class="fa-solid fa-users"></i> Customer Database (Firebase)</a></li>
+      <li><a href="REPORT.html" class="nav-link"><i class="fa-solid fa-book-bookmark"></i> Project Report</a></li>
+    </ul>
+
+    <div class="nav-actions">
+      <button class="firebase-pill" id="firebaseConfigBtn" title="Firebase Project dbms-1-8f877 is Connected">
+        <span class="status-dot connected"></span>
+        <span>Firebase: dbms-1-8f877</span>
+        <i class="fa-solid fa-gear" style="font-size: 0.75rem; margin-left: 4px;"></i>
+      </button>
+      <div id="userInfoPill" style="display: flex; align-items: center; gap: 0.5rem; color: #cbd5e1; font-size: 0.88rem;">
+        <i class="fa-solid fa-circle-user" style="font-size: 1.1rem; color: var(--accent);"></i>
+        <span id="userNameDisplay">Manager</span>
+      </div>
+      <button onclick="hotelLogout()" class="btn btn-outline btn-sm" style="color: #cbd5e1; border-color: rgba(255,255,255,0.2);">
+        <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main Container -->
+  <main class="container">
+    
+    <!-- Hero Banner -->
+    <div class="page-hero">
+      <div style="display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(197, 155, 39, 0.2); padding: 0.35rem 0.85rem; border-radius: 999px; margin-bottom: 0.85rem; border: 1px solid rgba(197, 155, 39, 0.4);">
+        <i class="fa-solid fa-star" style="color: var(--accent); font-size: 0.8rem;"></i>
+        <span style="font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); font-weight: 700;">Page 2 • Registration Module</span>
+      </div>
+      <h1>Customer Application & Registration Form</h1>
+      <p>Register new hotel guests into the cloud database with full guest profiling, identification records, and stay preferences.</p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem;">
+      
+      <!-- Application Form Card -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title"><i class="fa-solid fa-id-card-clip" style="color: var(--accent);"></i> Guest Information Form</h2>
+            <p class="card-desc">All fields marked with <span class="required" style="color: var(--danger);">*</span> are mandatory.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="quickFillSampleGuest()">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Auto-Fill Sample Data
+          </button>
+        </div>
+
+        <form id="customerAppForm" onsubmit="handleCustomerSubmit(event)">
+          
+          <h4 style="font-size: 1rem; color: var(--accent); margin-bottom: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.4rem;">
+            <i class="fa-solid fa-user"></i> Primary Customer Details
+          </h4>
+
+          <div class="form-grid" style="margin-bottom: 1.5rem;">
+            <!-- Field 1: Name -->
+            <div class="form-group">
+              <label class="form-label" for="customerName">
+                Full Name <span class="required">*</span>
+              </label>
+              <div class="input-icon-wrapper">
+                <i class="fa-solid fa-user"></i>
+                <input type="text" id="customerName" class="form-control" placeholder="e.g. Alexander Wright" required>
+              </div>
+              <span class="form-feedback">Primary guest name for billing and check-in</span>
+            </div>
+
+            <!-- Field 2: PhoneNo -->
+            <div class="form-group">
+              <label class="form-label" for="customerPhone">
+                Phone Number <span class="required">*</span>
+              </label>
+              <div class="input-icon-wrapper">
+                <i class="fa-solid fa-phone"></i>
+                <input type="tel" id="customerPhone" class="form-control" placeholder="e.g. +1 (555) 234-5678" required>
+              </div>
+              <span class="form-feedback">Includes country code for SMS confirmations</span>
+            </div>
+
+            <!-- Field 3: DOB -->
+            <div class="form-group">
+              <label class="form-label" for="customerDOB">
+                Date of Birth (DOB) <span class="required">*</span>
+              </label>
+              <div class="input-icon-wrapper">
+                <i class="fa-solid fa-calendar-day"></i>
+                <input type="date" id="customerDOB" class="form-control" max="2008-01-01" required>
+              </div>
+              <span class="form-feedback">Must be 18 years or older to register</span>
+            </div>
+
+            <!-- Field 4: Email -->
+            <div class="form-group">
+              <label class="form-label" for="customerEmail">
+                Email Address <span class="required">*</span>
+              </label>
+              <div class="input-icon-wrapper">
+                <i class="fa-solid fa-envelope"></i>
+                <input type="email" id="customerEmail" class="form-control" placeholder="alexander@luxurymail.com" required>
+              </div>
+              <span class="form-feedback">Booking confirmation & invoice will be sent here</span>
+            </div>
+
+            <!-- Field 5: Address -->
+            <div class="form-group col-span-2">
+              <label class="form-label" for="customerAddress">
+                Permanent Residential Address <span class="required">*</span>
+              </label>
+              <div class="input-icon-wrapper">
+                <i class="fa-solid fa-location-dot" style="top: 1.2rem;"></i>
+                <textarea id="customerAddress" class="form-control" placeholder="Street address, Apartment/Suite, City, State/Province, Postal Code, Country" required></textarea>
+              </div>
+              <span class="form-feedback">Complete permanent address for government tourism & safety registry</span>
+            </div>
+          </div>
+
+          <h4 style="font-size: 1rem; color: var(--accent); margin-bottom: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.4rem;">
+            <i class="fa-solid fa-bed"></i> Hotel Stay & Reservation Details
+          </h4>
+
+          <div class="form-grid" style="margin-bottom: 1.5rem;">
+            <!-- Room Type -->
+            <div class="form-group">
+              <label class="form-label" for="roomType">
+                Room Category <span class="required">*</span>
+              </label>
+              <select id="roomType" class="form-control" onchange="updateSummary()" required>
+                <option value="Deluxe Ocean Suite">Deluxe Ocean Suite ($350/night)</option>
+                <option value="Presidential Suite">Presidential Suite ($650/night)</option>
+                <option value="Executive Business Suite">Executive Business Suite ($280/night)</option>
+                <option value="Royal Garden Penthouse">Royal Garden Penthouse ($550/night)</option>
+                <option value="Standard Luxury Room">Standard Luxury Room ($190/night)</option>
+              </select>
+            </div>
+
+            <!-- Number of Guests -->
+            <div class="form-group">
+              <label class="form-label" for="guestsCount">
+                Number of Guests <span class="required">*</span>
+              </label>
+              <select id="guestsCount" class="form-control" required>
+                <option value="1">1 Adult (Solo)</option>
+                <option value="2" selected>2 Adults (Couple / Sharing)</option>
+                <option value="3">3 Guests (Family / Group)</option>
+                <option value="4">4 Guests (Executive Party)</option>
+              </select>
+            </div>
+
+            <!-- Check-in Date -->
+            <div class="form-group">
+              <label class="form-label" for="checkInDate">
+                Check-In Date <span class="required">*</span>
+              </label>
+              <input type="date" id="checkInDate" class="form-control" onchange="updateSummary()" required>
+            </div>
+
+            <!-- Check-out Date -->
+            <div class="form-group">
+              <label class="form-label" for="checkOutDate">
+                Check-Out Date <span class="required">*</span>
+              </label>
+              <input type="date" id="checkOutDate" class="form-control" onchange="updateSummary()" required>
+            </div>
+
+            <!-- ID Proof Type -->
+            <div class="form-group">
+              <label class="form-label" for="idProofType">
+                Government ID Type <span class="required">*</span>
+              </label>
+              <select id="idProofType" class="form-control" required>
+                <option value="Passport">Passport</option>
+                <option value="Driver's License">Driver's License</option>
+                <option value="National Identity Card">National Identity Card / Aadhaar</option>
+              </select>
+            </div>
+
+            <!-- ID Proof Number -->
+            <div class="form-group">
+              <label class="form-label" for="idProofNumber">
+                ID Document Number <span class="required">*</span>
+              </label>
+              <input type="text" id="idProofNumber" class="form-control" placeholder="e.g. USA-9872192" required>
+            </div>
+
+            <!-- Booking Status -->
+            <div class="form-group">
+              <label class="form-label" for="bookingStatus">
+                Application Status <span class="required">*</span>
+              </label>
+              <select id="bookingStatus" class="form-control">
+                <option value="Checked-In">Checked-In (Active Guest)</option>
+                <option value="Reserved" selected>Reserved (Upcoming)</option>
+                <option value="Checked-Out">Checked-Out (Archive)</option>
+              </select>
+            </div>
+
+            <!-- Special Requests -->
+            <div class="form-group col-span-2">
+              <label class="form-label" for="specialRequests">
+                Special Requests & Amenities
+              </label>
+              <textarea id="specialRequests" class="form-control" style="min-height: 70px;" placeholder="Airport chauffeur pickup, high-floor quiet wing, vegan dietary requirements..."></textarea>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div style="display: flex; gap: 1rem; justify-content: flex-end; align-items: center; border-top: 1px solid var(--border); padding-top: 1.5rem;">
+            <button type="reset" class="btn btn-outline" onclick="resetFormPreview()">
+              <i class="fa-solid fa-arrow-rotate-left"></i> Reset Form
+            </button>
+            <button type="submit" id="submitBtn" class="btn btn-primary btn-lg">
+              <i class="fa-solid fa-cloud-arrow-up"></i> Submit Customer to Firebase
+            </button>
+          </div>
+
+        </form>
+      </div>
+
+      <!-- Live Summary & Information Sidebar -->
+      <div>
+        <!-- Live Card Summary -->
+        <div class="card" style="position: sticky; top: 90px; background: #ffffff;">
+          <h3 style="font-size: 1.25rem; color: var(--primary); margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.5rem;">
+            <i class="fa-solid fa-receipt" style="color: var(--accent);"></i> Application Summary
+          </h3>
+
+          <div style="background: var(--bg-main); border-radius: var(--radius-md); padding: 1.2rem; margin-bottom: 1.25rem; border: 1px solid var(--border);">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 0.6rem;">
+              <span style="color: var(--text-muted); font-size: 0.85rem;">Guest Name:</span>
+              <strong id="summaryGuestName" style="color: var(--primary); font-size: 0.9rem;">Not entered</strong>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 0.6rem;">
+              <span style="color: var(--text-muted); font-size: 0.85rem;">Contact:</span>
+              <strong id="summaryGuestPhone" style="color: var(--primary); font-size: 0.9rem;">—</strong>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 0.6rem;">
+              <span style="color: var(--text-muted); font-size: 0.85rem;">Room Selected:</span>
+              <strong id="summaryRoomType" style="color: var(--accent); font-size: 0.88rem;">Deluxe Ocean Suite</strong>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 0.6rem;">
+              <span style="color: var(--text-muted); font-size: 0.85rem;">Duration:</span>
+              <strong id="summaryDuration" style="color: var(--primary); font-size: 0.9rem;">3 Nights</strong>
+            </div>
+            <div style="border-top: 1px dashed var(--border); padding-top: 0.6rem; display: flex; justify-content: space-between; align-items: center;">
+              <span style="font-weight: 700; color: var(--primary);">Estimated Total:</span>
+              <span id="summaryTotal" style="font-size: 1.35rem; font-weight: 800; color: var(--accent);">$1,050</span>
+            </div>
+          </div>
+
+          <div style="background: var(--accent-subtle); border-radius: var(--radius-md); padding: 1rem; font-size: 0.82rem; color: #78350f; margin-bottom: 1.25rem;">
+            <strong><i class="fa-solid fa-cloud"></i> Firebase Cloud Sync:</strong>
+            Submissions are committed to Firebase Cloud Firestore collection <code>customers</code> and synchronized in real time.
+          </div>
+
+          <a href="customers.html" class="btn btn-navy" style="width: 100%; text-align: center;">
+            <i class="fa-solid fa-users-viewfinder"></i> View All Customers in Firebase
+          </a>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>Grand Azure Luxury Hotel & Resort • Database Management System (DBMS) Project</p>
+    <p>Connected with Google Firebase Cloud Firestore & Authentication • <a href="REPORT.html">Read Project Report</a></p>
+  </footer>
+
+  <!-- Firebase Configuration Modal -->
+  <div class="modal-overlay" id="firebaseModal">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeFirebaseModal()"><i class="fa-solid fa-xmark"></i></button>
+      <h3 style="margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
+        <i class="fa-solid fa-fire" style="color: #f59e0b;"></i> Firebase Cloud Configuration
+      </h3>
+      <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+        The application connects to Google Firebase Cloud Firestore. You can view or paste your own Google Firebase project config JSON below to link directly to your project.
+      </p>
+
+      <div class="form-group" style="margin-bottom: 1rem;">
+        <label class="form-label" for="firebaseConfigInput">Firebase Config (JSON format):</label>
+        <textarea id="firebaseConfigInput" class="form-control" style="height: 150px; font-family: monospace; font-size: 0.85rem;"></textarea>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+        <button class="btn btn-outline" onclick="resetDefaultFirebaseConfig()">Restore Defaults</button>
+        <button class="btn btn-primary" onclick="saveCustomFirebaseConfig()">Save & Reconnect</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Scripts -->
+  <script src="dummy-data.js"></script>
+  <script src="firebase-config.js"></script>
+  <script>
+    // Ensure user is signed in
+    window.addEventListener("DOMContentLoaded", () => {
+      const user = getCurrentHotelUser();
+      if (user && user.displayName) {
+        document.getElementById("userNameDisplay").textContent = user.displayName;
+      }
+
+      // Set default dates
+      const today = new Date();
+      const checkIn = new Date();
+      checkIn.setDate(today.getDate() + 2);
+      const checkOut = new Date();
+      checkOut.setDate(today.getDate() + 5);
+
+      document.getElementById("checkInDate").value = checkIn.toISOString().split("T")[0];
+      document.getElementById("checkOutDate").value = checkOut.toISOString().split("T")[0];
+
+      // Attach live listeners for summary
+      document.getElementById("customerName").addEventListener("input", (e) => {
+        document.getElementById("summaryGuestName").textContent = e.target.value.trim() || "Not entered";
+      });
+      document.getElementById("customerPhone").addEventListener("input", (e) => {
+        document.getElementById("summaryGuestPhone").textContent = e.target.value.trim() || "—";
+      });
+
+      updateSummary();
+    });
+
+    const ROOM_RATES = {
+      "Deluxe Ocean Suite": 350,
+      "Presidential Suite": 650,
+      "Executive Business Suite": 280,
+      "Royal Garden Penthouse": 550,
+      "Standard Luxury Room": 190
+    };
+
+    function updateSummary() {
+      const room = document.getElementById("roomType").value;
+      const inDate = new Date(document.getElementById("checkInDate").value);
+      const outDate = new Date(document.getElementById("checkOutDate").value);
+
+      document.getElementById("summaryRoomType").textContent = room;
+
+      let nights = 1;
+      if (outDate > inDate) {
+        const diffTime = Math.abs(outDate - inDate);
+        nights = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      }
+
+      document.getElementById("summaryDuration").textContent = `${nights} Night${nights > 1 ? 's' : ''}`;
+      const rate = ROOM_RATES[room] || 250;
+      const total = nights * rate;
+      document.getElementById("summaryTotal").textContent = `$${total.toLocaleString()}`;
+    }
+
+    // Quick Fill Sample Data for easy testing/grading
+    function quickFillSampleGuest() {
+      document.getElementById("customerName").value = "Victoria Stirling";
+      document.getElementById("customerPhone").value = "+1 (415) 890-4421";
+      document.getElementById("customerDOB").value = "1992-07-18";
+      document.getElementById("customerEmail").value = "v.stirling@pacificventures.com";
+      document.getElementById("customerAddress").value = "450 Sutter Street, Suite 900, San Francisco, CA 94108, USA";
+      document.getElementById("roomType").value = "Presidential Suite";
+      document.getElementById("guestsCount").value = "2";
+      document.getElementById("idProofType").value = "Passport";
+      document.getElementById("idProofNumber").value = "USA-P7788102";
+      document.getElementById("bookingStatus").value = "Reserved";
+      document.getElementById("specialRequests").value = "Chilled champagne on arrival, late check-out at 2 PM, sea view terrace.";
+      
+      document.getElementById("summaryGuestName").textContent = "Victoria Stirling";
+      document.getElementById("summaryGuestPhone").textContent = "+1 (415) 890-4421";
+      updateSummary();
+      showToast("Pre-filled sample guest application data!", "info");
+    }
+
+    function resetFormPreview() {
+      document.getElementById("summaryGuestName").textContent = "Not entered";
+      document.getElementById("summaryGuestPhone").textContent = "—";
+      setTimeout(updateSummary, 100);
+    }
+
+    // Handle Form Submission
+    async function handleCustomerSubmit(event) {
+      event.preventDefault();
+
+      const btn = document.getElementById("submitBtn");
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Saving to Firebase...`;
+
+      const inDate = new Date(document.getElementById("checkInDate").value);
+      const outDate = new Date(document.getElementById("checkOutDate").value);
+      if (outDate <= inDate) {
+        showToast("Check-out date must be after check-in date.", "danger");
+        btn.disabled = false;
+        btn.innerHTML = `<i class="fa-solid fa-cloud-arrow-up"></i> Submit Customer to Firebase`;
+        return;
+      }
+
+      const room = document.getElementById("roomType").value;
+      const nights = Math.max(1, Math.ceil(Math.abs(outDate - inDate) / (1000 * 60 * 60 * 24)));
+      const rate = ROOM_RATES[room] || 250;
+      const totalAmount = nights * rate;
+
+      // Prepare complete Customer Object
+      const customerData = {
+        name: document.getElementById("customerName").value.trim(),
+        phoneNo: document.getElementById("customerPhone").value.trim(),
+        dob: document.getElementById("customerDOB").value,
+        email: document.getElementById("customerEmail").value.trim(),
+        address: document.getElementById("customerAddress").value.trim(),
+        roomType: room,
+        roomNo: "RM-" + Math.floor(100 + Math.random() * 899),
+        checkInDate: document.getElementById("checkInDate").value,
+        checkOutDate: document.getElementById("checkOutDate").value,
+        guestsCount: parseInt(document.getElementById("guestsCount").value, 10),
+        idProofType: document.getElementById("idProofType").value,
+        idProofNumber: document.getElementById("idProofNumber").value.trim(),
+        status: document.getElementById("bookingStatus").value,
+        specialRequests: document.getElementById("specialRequests").value.trim(),
+        totalAmount: totalAmount
+      };
+
+      try {
+        const result = await saveCustomerToFirebase(customerData);
+        if (result.success) {
+          if (result.savedToFirebase) {
+            showToast(`Customer "${customerData.name}" saved directly to Firebase Firestore!`, "success");
+          } else {
+            showToast(`Customer "${customerData.name}" registered and saved!`, "success");
+          }
+          setTimeout(() => {
+            // Redirect to Requirement 5: Display Customers
+            window.location.href = "customers.html?newGuest=" + encodeURIComponent(customerData.name);
+          }, 1200);
+        } else {
+          showToast("Failed to save customer.", "danger");
+          btn.disabled = false;
+          btn.innerHTML = `<i class="fa-solid fa-cloud-arrow-up"></i> Submit Customer to Firebase`;
+        }
+      } catch (err) {
+        showToast("Error saving customer: " + err.message, "danger");
+        btn.disabled = false;
+        btn.innerHTML = `<i class="fa-solid fa-cloud-arrow-up"></i> Submit Customer to Firebase`;
+      }
+    }
+
+    // Toast Utility
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      toast.className = `toast toast-${type}`;
+      
+      let icon = "fa-circle-info";
+      if (type === "success") icon = "fa-circle-check";
+      if (type === "danger") icon = "fa-triangle-exclamation";
+      if (type === "warning") icon = "fa-circle-exclamation";
+
+      toast.innerHTML = `<i class="fa-solid ${icon}"></i> <span>${message}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        setTimeout(() => toast.remove(), 300);
+      }, 4000);
+    }
+
+    // Firebase Modal Controls
+    const firebaseModal = document.getElementById("firebaseModal");
+    const firebaseConfigBtn = document.getElementById("firebaseConfigBtn");
+    const configTextArea = document.getElementById("firebaseConfigInput");
+
+    if (firebaseConfigBtn && firebaseModal && configTextArea) {
+      firebaseConfigBtn.addEventListener("click", () => {
+        configTextArea.value = JSON.stringify(getActiveFirebaseConfig(), null, 2);
+        firebaseModal.classList.add("active");
+      });
+    }
+
+    function closeFirebaseModal() {
+      if (firebaseModal) firebaseModal.classList.remove("active");
+    }
+
+    function saveCustomFirebaseConfig() {
+      try {
+        const parsed = JSON.parse(configTextArea.value);
+        localStorage.setItem("HOTEL_CUSTOM_FIREBASE_CONFIG", JSON.stringify(parsed));
+        showToast("Firebase configuration saved! Reloading...", "success");
+        setTimeout(() => window.location.reload(), 1000);
+      } catch (e) {
+        alert("Invalid JSON format. Please verify your Firebase config object.");
+      }
+    }
+
+    function resetDefaultFirebaseConfig() {
+      localStorage.removeItem("HOTEL_CUSTOM_FIREBASE_CONFIG");
+      configTextArea.value = JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2);
+      showToast("Restored default Firebase configuration.", "info");
+    }
+  </script>
+</body>
+</html>

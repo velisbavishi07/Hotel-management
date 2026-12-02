@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login / Sign In - Grand Azure Hotel Guest Management</title>
+  <link rel="stylesheet" href="styles.css">
+  <!-- Font Awesome CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <!-- Firebase Compat CDN Scripts (Zero-dependency, works directly on file:// and localhost) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <nav class="navbar">
+    <a href="index.html" class="brand">
+      <div class="brand-icon">
+        <i class="fa-solid fa-hotel"></i>
+      </div>
+      <div>
+        <span class="brand-title">The Grand Azure</span>
+        <span class="brand-subtitle">Hotel Guest Management</span>
+      </div>
+    </a>
+    
+    <div class="nav-actions">
+      <button class="firebase-pill" id="firebaseConfigBtn" title="Click to view or edit Firebase Configuration">
+        <span class="status-dot connected" id="connStatusDot"></span>
+        <span id="connStatusText">Firebase: dbms-1-8f877</span>
+        <i class="fa-solid fa-gear" style="font-size: 0.75rem; margin-left: 4px;"></i>
+      </button>
+      <a href="REPORT.html" class="btn btn-outline btn-sm" style="color: #cbd5e1; border-color: rgba(255,255,255,0.2);">
+        <i class="fa-solid fa-file-lines"></i> View Report
+      </a>
+    </div>
+  </nav>
+
+  <!-- Login/Signin Main Section -->
+  <div class="auth-wrapper">
+    <div class="auth-container">
+      <div class="auth-header">
+        <div class="auth-logo">
+          <i class="fa-solid fa-bell-concierge"></i>
+        </div>
+        <h2>Guest Portal Access</h2>
+        <p>Sign in to manage hotel guest reservations, applications & records.</p>
+      </div>
+
+      <!-- Auth Switch Tabs -->
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">
+          <i class="fa-solid fa-arrow-right-to-bracket"></i> Sign In
+        </button>
+        <button type="button" class="auth-tab" id="tabRegister" onclick="switchAuthTab('register')">
+          <i class="fa-solid fa-user-plus"></i> Register Staff
+        </button>
+      </div>
+
+      <!-- Sign In Form -->
+      <form id="loginForm" onsubmit="handleLoginSubmit(event)">
+        <div class="form-group" style="margin-bottom: 1.2rem;">
+          <label class="form-label" for="loginEmail">
+            <i class="fa-solid fa-envelope"></i> Email Address <span class="required">*</span>
+          </label>
+          <div class="input-icon-wrapper">
+            <i class="fa-solid fa-envelope"></i>
+            <input 
+              type="email" 
+              id="loginEmail" 
+              class="form-control" 
+              placeholder="frontdesk@grandazure.com" 
+              value="manager@grandazure.com" 
+              required
+            >
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 1.5rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <label class="form-label" for="loginPassword">
+              <i class="fa-solid fa-lock"></i> Password <span class="required">*</span>
+            </label>
+            <a href="javascript:void(0)" onclick="fillDemoManager()" style="font-size: 0.8rem; color: var(--accent);">
+              Use Demo Admin
+            </a>
+          </div>
+          <div class="input-icon-wrapper">
+            <i class="fa-solid fa-lock"></i>
+            <input 
+              type="password" 
+              id="loginPassword" 
+              class="form-control" 
+              placeholder="••••••••••••" 
+              value="Admin@123" 
+              required
+            >
+          </div>
+        </div>
+
+        <button type="submit" id="loginBtn" class="btn btn-primary" style="width: 100%; padding: 0.85rem;">
+          <i class="fa-solid fa-shield-halved"></i> Sign In to Portal
+        </button>
+      </form>
+
+      <!-- Register Form (Hidden by default) -->
+      <form id="registerForm" onsubmit="handleRegisterSubmit(event)" style="display: none;">
+        <div class="form-group" style="margin-bottom: 1.1rem;">
+          <label class="form-label" for="regName">
+            <i class="fa-solid fa-user"></i> Full Staff Name <span class="required">*</span>
+          </label>
+          <div class="input-icon-wrapper">
+            <i class="fa-solid fa-user"></i>
+            <input type="text" id="regName" class="form-control" placeholder="Sarah Jenkins" required>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 1.1rem;">
+          <label class="form-label" for="regEmail">
+            <i class="fa-solid fa-envelope"></i> Work Email <span class="required">*</span>
+          </label>
+          <div class="input-icon-wrapper">
+            <i class="fa-solid fa-envelope"></i>
+            <input type="email" id="regEmail" class="form-control" placeholder="s.jenkins@grandazure.com" required>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 1.4rem;">
+          <label class="form-label" for="regPassword">
+            <i class="fa-solid fa-lock"></i> Create Password <span class="required">*</span>
+          </label>
+          <div class="input-icon-wrapper">
+            <i class="fa-solid fa-lock"></i>
+            <input type="password" id="regPassword" class="form-control" placeholder="At least 6 characters" minlength="6" required>
+          </div>
+        </div>
+
+        <button type="submit" id="regBtn" class="btn btn-primary" style="width: 100%; padding: 0.85rem;">
+          <i class="fa-solid fa-user-check"></i> Complete Registration
+        </button>
+      </form>
+
+      <!-- Fast 1-Click Evaluation / Demo Login -->
+      <div class="demo-account-box">
+        <strong><i class="fa-solid fa-circle-info"></i> Instant Evaluation Shortcut:</strong>
+        Pre-filled with Front Desk Manager credentials. Click <strong>"Sign In to Portal"</strong> to immediately access the Customer Application Form and Firebase database records.
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase Configuration Modal -->
+  <div class="modal-overlay" id="firebaseModal">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeFirebaseModal()"><i class="fa-solid fa-xmark"></i></button>
+      <h3 style="margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
+        <i class="fa-solid fa-fire" style="color: #f59e0b;"></i> Firebase Cloud Configuration
+      </h3>
+      <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+        The application is pre-configured with a ready-to-run Firebase integration. You can also paste your own Google Firebase project config JSON below to connect directly to your personal Firestore collection.
+      </p>
+
+      <div class="form-group" style="margin-bottom: 1rem;">
+        <label class="form-label" for="firebaseConfigInput">Firebase Config (JSON format):</label>
+        <textarea id="firebaseConfigInput" class="form-control" style="height: 150px; font-family: monospace; font-size: 0.85rem;"></textarea>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+        <button class="btn btn-outline" onclick="resetDefaultFirebaseConfig()">Restore Defaults</button>
+        <button class="btn btn-primary" onclick="saveCustomFirebaseConfig()">Save & Reconnect</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Scripts -->
+  <script src="dummy-data.js"></script>
+  <script src="firebase-config.js"></script>
+  <script>
+    // Tab switching
+    function switchAuthTab(mode) {
+      const tabLogin = document.getElementById("tabLogin");
+      const tabRegister = document.getElementById("tabRegister");
+      const loginForm = document.getElementById("loginForm");
+      const registerForm = document.getElementById("registerForm");
+
+      if (mode === "login") {
+        tabLogin.classList.add("active");
+        tabRegister.classList.remove("active");
+        loginForm.style.display = "block";
+        registerForm.style.display = "none";
+      } else {
+        tabRegister.classList.add("active");
+        tabLogin.classList.remove("active");
+        loginForm.style.display = "none";
+        registerForm.style.display = "block";
+      }
+    }
+
+    function fillDemoManager() {
+      document.getElementById("loginEmail").value = "manager@grandazure.com";
+      document.getElementById("loginPassword").value = "Admin@123";
+      showToast("Pre-filled Front Desk Manager credentials!", "info");
+    }
+
+    // Handle Login
+    async function handleLoginSubmit(event) {
+      event.preventDefault();
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      const btn = document.getElementById("loginBtn");
+
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Authenticating...`;
+
+      try {
+        const result = await hotelLogin(email, password);
+        if (result.success) {
+          showToast(`Welcome back, ${result.user.displayName || 'Manager'}!`, "success");
+          setTimeout(() => {
+            // Redirect to Requirement 3: Customer Application Form
+            window.location.href = "guest-form.html";
+          }, 900);
+        } else {
+          showToast(result.error || "Login failed. Check credentials.", "danger");
+          btn.disabled = false;
+          btn.innerHTML = `<i class="fa-solid fa-shield-halved"></i> Sign In to Portal`;
+        }
+      } catch (err) {
+        showToast("Error during authentication: " + err.message, "danger");
+        btn.disabled = false;
+        btn.innerHTML = `<i class="fa-solid fa-shield-halved"></i> Sign In to Portal`;
+      }
+    }
+
+    // Handle Registration
+    async function handleRegisterSubmit(event) {
+      event.preventDefault();
+      const name = document.getElementById("regName").value.trim();
+      const email = document.getElementById("regEmail").value.trim();
+      const password = document.getElementById("regPassword").value;
+      const btn = document.getElementById("regBtn");
+
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Creating account...`;
+
+      try {
+        const result = await hotelRegister(name, email, password);
+        if (result.success) {
+          showToast(`Account created for ${name}! Redirecting...`, "success");
+          setTimeout(() => {
+            window.location.href = "guest-form.html";
+          }, 900);
+        } else {
+          showToast(result.error || "Registration failed.", "danger");
+          btn.disabled = false;
+          btn.innerHTML = `<i class="fa-solid fa-user-check"></i> Complete Registration`;
+        }
+      } catch (err) {
+        showToast("Error creating account: " + err.message, "danger");
+        btn.disabled = false;
+        btn.innerHTML = `<i class="fa-solid fa-user-check"></i> Complete Registration`;
+      }
+    }
+
+    // Toast Utility
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      toast.className = `toast toast-${type}`;
+      
+      let icon = "fa-circle-info";
+      if (type === "success") icon = "fa-circle-check";
+      if (type === "danger") icon = "fa-triangle-exclamation";
+      if (type === "warning") icon = "fa-circle-exclamation";
+
+      toast.innerHTML = `<i class="fa-solid ${icon}"></i> <span>${message}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        setTimeout(() => toast.remove(), 300);
+      }, 4000);
+    }
+
+    // Firebase Modal Controls
+    const firebaseModal = document.getElementById("firebaseModal");
+    const firebaseConfigBtn = document.getElementById("firebaseConfigBtn");
+    const configTextArea = document.getElementById("firebaseConfigInput");
+
+    firebaseConfigBtn.addEventListener("click", () => {
+      configTextArea.value = JSON.stringify(getActiveFirebaseConfig(), null, 2);
+      firebaseModal.classList.add("active");
+    });
+
+    function closeFirebaseModal() {
+      firebaseModal.classList.remove("active");
+    }
+
+    function saveCustomFirebaseConfig() {
+      try {
+        const parsed = JSON.parse(configTextArea.value);
+        localStorage.setItem("HOTEL_CUSTOM_FIREBASE_CONFIG", JSON.stringify(parsed));
+        showToast("Firebase configuration saved! Reloading...", "success");
+        setTimeout(() => window.location.reload(), 1000);
+      } catch (e) {
+        alert("Invalid JSON format. Please verify your Firebase config object.");
+      }
+    }
+
+    function resetDefaultFirebaseConfig() {
+      localStorage.removeItem("HOTEL_CUSTOM_FIREBASE_CONFIG");
+      configTextArea.value = JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2);
+      showToast("Restored default Firebase configuration.", "info");
+    }
+  </script>
+</body>
+</html>
